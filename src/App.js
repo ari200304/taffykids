@@ -85,6 +85,34 @@ const products = [
 ];
 
 const categories = ['All the good stuff', 'Dresses', 'Tops & sets', 'Occasionwear'];
+const lookbookStories = [
+  {
+    title: 'Ready, set, explore.',
+    theme: 'OUT THE DOOR',
+    category: 'Tops & sets',
+    image: '/images/city-boy.jpg',
+    alt: 'Child in a denim jacket ready for a city adventure',
+  },
+  {
+    title: 'A little twirl-worthy.',
+    theme: 'GARDEN PARTY',
+    category: 'Dresses',
+    image: '/images/yellow-studio-dress.jpg',
+    alt: 'Child wearing a lilac party dress',
+  },
+  {
+    title: 'Made for memory-making.',
+    theme: 'SPECIAL LITTLE MOMENTS',
+    category: 'Occasionwear',
+    image: '/images/mint-dress.jpg',
+    alt: 'Child wearing a mint green occasion dress',
+  },
+];
+const sampleReviews = [
+  'Soft enough for an all-day adventure and sweet enough for the family photos.',
+  'The colors feel full of sunshine, and the twirl got an instant little grin.',
+  'A lovely pick for playdates, celebrations, and everything in between.',
+];
 const announcementCopies = Array.from({ length: 8 }, (_, index) => index);
 const favoriteStorageKey = 'taffy-kids:favorites';
 const cartStorageKey = 'taffy-kids:cart';
@@ -224,6 +252,7 @@ function App() {
   const [checkoutDemoOpen, setCheckoutDemoOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [contactSubmitted, setContactSubmitted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInput, setChatInput] = useState('');
@@ -354,6 +383,12 @@ function App() {
     setSubscribed(true);
   };
 
+  const handleContactSubmit = (event) => {
+    event.preventDefault();
+    event.currentTarget.reset();
+    setContactSubmitted(true);
+  };
+
   return (
     <div className="storefront">
       <div className="announcement" role="region" aria-label="Special offer">
@@ -384,7 +419,9 @@ function App() {
           <a href="#shop" onClick={() => { setCategory(categories[0]); setMobileMenuOpen(false); }}>Shop all</a>
           <a href="#shop" onClick={() => { setCategory('Dresses'); setMobileMenuOpen(false); }}>Dresses</a>
           <a href="#shop" onClick={() => { setCategory('Tops & sets'); setMobileMenuOpen(false); }}>Tops &amp; sets</a>
+          <a href="#lookbook" onClick={() => setMobileMenuOpen(false)}>Lookbook</a>
           <a href="#story" onClick={() => setMobileMenuOpen(false)}>Our little story</a>
+          <a href="#contact" onClick={() => setMobileMenuOpen(false)}>Contact</a>
         </nav>
         <div className="header-actions">
           <button
@@ -517,11 +554,76 @@ function App() {
           </div>
         </section>
 
-        <section className="quote-section">
-          <span className="eyebrow">KIND WORDS FROM LITTLE-WORLD PEOPLE</span>
-          <div className="quote-stars" aria-label="5 out of 5 stars">★★★★★</div>
-          <blockquote>“The only clothes my daughter asks to wear <em>again and again.</em> And honestly, the softest thing in her closet.”</blockquote>
-          <span className="quote-author">JAMIE R. &amp; LITTLE MIA <span>VERIFIED TINY-HUMAN PARENT</span></span>
+        <section className="lookbook-section section-wrap" id="lookbook" aria-labelledby="lookbook-title">
+          <div className="section-heading lookbook-heading">
+            <div>
+              <span className="eyebrow">LITTLE IDEAS, BIG PERSONALITIES</span>
+              <h2 id="lookbook-title">A look for <em>every little moment.</em></h2>
+            </div>
+            <a className="text-link desktop-shop-link" href="#shop">Find their favorite <Icon name="arrow" size={17} /></a>
+          </div>
+          <div className="lookbook-grid">
+            {lookbookStories.map((story) => (
+              <a
+                className="lookbook-card"
+                href="#shop"
+                key={story.title}
+                onClick={() => setCategory(story.category)}
+                aria-label={`Shop ${story.title}`}
+              >
+                <img className="lookbook-image" src={publicUrl(story.image)} alt={story.alt} loading="lazy" />
+                <span className="lookbook-shade" aria-hidden="true" />
+                <span className="lookbook-copy">
+                  <span className="lookbook-theme">{story.theme}</span>
+                  <span className="lookbook-title">{story.title}</span>
+                </span>
+                <span className="lookbook-arrow" aria-hidden="true"><Icon name="arrow" size={17} /></span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section className="reviews-section section-wrap" aria-labelledby="reviews-title">
+          <div className="reviews-heading">
+            <span className="eyebrow">KIND WORDS FROM LITTLE-WORLD PEOPLE</span>
+            <h2 id="reviews-title">Little things families <em>love.</em></h2>
+            <p className="review-disclaimer">Illustrative demo reviews — not verified customer feedback.</p>
+          </div>
+          <div className="review-grid">
+            {sampleReviews.map((review, index) => (
+              <article className="review-card" key={review}>
+                <span className="review-label">SAMPLE REVIEW</span>
+                <span className="review-stars" aria-label="Sample 5 out of 5 stars">★★★★★</span>
+                <blockquote>“{review}”</blockquote>
+                <span className="review-author">Sample parent {index + 1}</span>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="contact-section" id="contact" aria-labelledby="contact-title">
+          <div className="contact-copy">
+            <span className="eyebrow">WE'RE ALL EARS</span>
+            <h2 id="contact-title">Got a little <em>question?</em></h2>
+            <p>Need a hand finding the right look, or just want to say hello? Leave a note in our contact demo.</p>
+            <span className="contact-sparkle" aria-hidden="true">✳</span>
+          </div>
+          <form className="contact-form" aria-label="Contact form demo" onSubmit={handleContactSubmit}>
+            <div className="contact-field-row">
+              <label htmlFor="contact-name">Your name
+                <input id="contact-name" name="name" type="text" autoComplete="name" required />
+              </label>
+              <label htmlFor="contact-email">Email address
+                <input id="contact-email" name="email" type="email" autoComplete="email" required />
+              </label>
+            </div>
+            <label htmlFor="contact-message">Your message
+              <textarea id="contact-message" name="message" rows="4" required />
+            </label>
+            <button type="submit"><span>Try the contact demo</span><Icon name="arrow" size={18} /></button>
+            <p id="contact-demo-note">Demo only — your message won’t be saved or sent.</p>
+            {contactSubmitted && <p className="contact-confirmation" role="status">Thanks for trying the form. Nothing was saved or sent.</p>}
+          </form>
         </section>
 
         <section className="newsletter-section" id="newsletter">
@@ -551,8 +653,8 @@ function App() {
             <p>For the little people<br />who make our world big.</p>
             <span className="footer-spark">Made with a whole lot of love <i>♡</i></span>
           </div>
-          <div className="footer-column"><span className="footer-heading">THE GOOD STUFF</span><a href="#shop" onClick={() => setCategory(categories[0])}>Shop all</a><a href="#shop" onClick={() => setCategory('Dresses')}>Dresses</a><a href="#shop" onClick={() => setCategory('Tops & sets')}>Tops &amp; sets</a><a href="#shop" onClick={() => setCategory('Occasionwear')}>Occasionwear</a></div>
-          <div className="footer-column"><span className="footer-heading">HERE TO HELP</span><a href="#newsletter">Shipping &amp; returns</a><a href="#newsletter">Size guide</a><a href="#newsletter">Say hello</a><a href="#story">Our little story</a></div>
+          <div className="footer-column"><span className="footer-heading">THE GOOD STUFF</span><a href="#shop" onClick={() => setCategory(categories[0])}>Shop all</a><a href="#shop" onClick={() => setCategory('Dresses')}>Dresses</a><a href="#shop" onClick={() => setCategory('Tops & sets')}>Tops &amp; sets</a><a href="#shop" onClick={() => setCategory('Occasionwear')}>Occasionwear</a><a href="#lookbook">Lookbook</a></div>
+          <div className="footer-column"><span className="footer-heading">HERE TO HELP</span><a href="#newsletter">Shipping &amp; returns</a><a href="#newsletter">Size guide</a><a href="#contact">Say hello</a><a href="#story">Our little story</a></div>
           <div className="footer-note"><span></span><p>Little clothes for<br />a big, beautiful world.</p></div>
         </div>
         <div className="footer-bottom"><span>© 2025 Taffy Kids. Made for little moments.</span><span>GOOD THINGS GROW HERE <i>✳</i></span><a href="#home">Back to the top ↑</a></div>

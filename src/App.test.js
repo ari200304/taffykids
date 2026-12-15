@@ -17,6 +17,19 @@ test('renders the Taffy Kids storefront', () => {
   expect(offer).not.toHaveTextContent('buy 3');
 });
 
+test('shows the lookbook, sample reviews, and contact section', () => {
+  render(<App />);
+
+  expect(screen.getByRole('heading', { name: /a look for every little moment/i })).toBeInTheDocument();
+  expect(screen.getByText(/illustrative demo reviews — not verified customer feedback/i)).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /got a little question/i })).toBeInTheDocument();
+  expect(
+    within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('link', {
+      name: 'Lookbook',
+    })
+  ).toHaveAttribute('href', '#lookbook');
+});
+
 test('filters products by category', () => {
   render(<App />);
 
@@ -111,6 +124,24 @@ test('clarifies that the newsletter signup is local to the demo', () => {
 
   expect(screen.getByRole('status')).toHaveTextContent(/no email was saved or sent/i);
   expect(window.localStorage.getItem('taffy-kids:newsletter')).toBeNull();
+});
+
+test('explains that the contact demo does not save or send messages', () => {
+  render(<App />);
+  fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Taylor' } });
+  fireEvent.change(screen.getByLabelText('Email address'), {
+    target: { value: 'shopper@example.com' },
+  });
+  fireEvent.change(screen.getByLabelText('Your message'), {
+    target: { value: 'Can you help me choose a size?' },
+  });
+  fireEvent.submit(screen.getByRole('form', { name: 'Contact form demo' }));
+
+  expect(screen.getByRole('status')).toHaveTextContent(/nothing was saved or sent/i);
+  expect(screen.getByLabelText('Your name')).toHaveValue('');
+  expect(screen.getByLabelText('Email address')).toHaveValue('');
+  expect(screen.getByLabelText('Your message')).toHaveValue('');
+  expect(window.localStorage.getItem('taffy-kids:contact')).toBeNull();
 });
 
 test('answers a quick question in the Taffy Kids chat', () => {

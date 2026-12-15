@@ -22,7 +22,7 @@ npm run build
 
 ### Storefront demo behavior
 
-The cart and saved favorites are stored in the current browser using `localStorage`; they are not shared across browsers or devices. Newsletter signup only validates the form locally and does not send or store the email address. Checkout is a demo notice only: it does not submit orders or collect payment. The store helper uses predefined replies and cannot access live orders.
+The cart and saved favorites are stored in the current browser using `localStorage`; they are not shared across browsers or devices. Newsletter signup and the contact form are local demos and do not send or store submissions. Customer reviews are illustrative sample content, not verified feedback. Checkout is a demo notice only: it does not submit orders or collect payment. The store helper uses predefined replies and cannot access live orders.
 
 ### GitHub Pages
 
