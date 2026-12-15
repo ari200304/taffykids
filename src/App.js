@@ -394,8 +394,8 @@ function App() {
         <section className="hero" id="home" aria-label="Taffy Kids new collection">
           <img
             className="hero-image"
-            src={publicUrl('/images/garden-outfit.jpg')}
-            alt="Child wearing a bright outfit in a garden"
+            src={publicUrl('/images/city-boy.jpg')}
+            alt="Child wearing a denim jacket while exploring the city"
           />
         </section>
 

@@ -117,5 +117,5 @@ test('keeps the hero photo static', () => {
   const heroPhotos = container.querySelectorAll('.hero-image');
 
   expect(heroPhotos).toHaveLength(1);
-  expect(heroPhotos[0]).toHaveAttribute('src', '/images/garden-outfit.jpg');
+  expect(heroPhotos[0]).toHaveAttribute('src', '/images/city-boy.jpg');
 });
