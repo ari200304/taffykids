@@ -86,12 +86,58 @@ const products = [
 
 const categories = ['All the good stuff', 'Dresses', 'Tops & sets', 'Occasionwear'];
 const announcementCopies = Array.from({ length: 8 }, (_, index) => index);
+const favoriteStorageKey = 'taffy-kids:favorites';
+const cartStorageKey = 'taffy-kids:cart';
+const productIds = new Set(products.map((product) => product.id));
 const publicUrl = (path) => `${process.env.PUBLIC_URL}${path}`;
 const imageUrl = (image, width = 720) =>
   image.startsWith('/images/')
     ? publicUrl(image)
     : `https://images.unsplash.com/${image}?auto=format&fit=crop&w=${width}&q=85`;
 const formatPrice = (price) => `₹${price.toLocaleString('en-IN')}`;
+
+function readStoredState(key, isValid, fallback) {
+  try {
+    const stored = window.localStorage.getItem(key);
+    if (stored === null) return fallback;
+
+    const parsed = JSON.parse(stored);
+    if (isValid(parsed)) return parsed;
+
+    console.warn(`Ignoring invalid saved store data for "${key}".`);
+  } catch (error) {
+    console.error(`Unable to read saved store data for "${key}".`, error);
+  }
+  return fallback;
+}
+
+function isValidFavorites(value) {
+  return (
+    Array.isArray(value) &&
+    value.every((id) => Number.isInteger(id) && productIds.has(id)) &&
+    new Set(value).size === value.length
+  );
+}
+
+function isValidCart(value) {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Object.entries(value).every(
+      ([id, quantity]) =>
+        productIds.has(Number(id)) && Number.isInteger(quantity) && quantity > 0
+    )
+  );
+}
+
+function saveStoredState(key, value) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    console.error(`Unable to save store data for "${key}".`, error);
+  }
+}
 
 function getChatReply(message) {
   const query = message.toLowerCase();
@@ -167,9 +213,15 @@ function App() {
   const [category, setCategory] = useState(categories[0]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const [favorites, setFavorites] = useState([]);
-  const [cart, setCart] = useState({});
+  const [favorites, setFavorites] = useState(() =>
+    readStoredState(favoriteStorageKey, isValidFavorites, [])
+  );
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [cart, setCart] = useState(() =>
+    readStoredState(cartStorageKey, isValidCart, {})
+  );
   const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutDemoOpen, setCheckoutDemoOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -185,6 +237,14 @@ function App() {
   const chatMessagesRef = useRef(null);
 
   useEffect(() => {
+    saveStoredState(favoriteStorageKey, favorites);
+  }, [favorites]);
+
+  useEffect(() => {
+    saveStoredState(cartStorageKey, cart);
+  }, [cart]);
+
+  useEffect(() => {
     if (chatOpen && chatMessagesRef.current) {
       chatMessagesRef.current.scrollTop = chatMessagesRef.current.scrollHeight;
     }
@@ -195,14 +255,15 @@ function App() {
     return products.filter((product) => {
       const matchesCategory =
         category === categories[0] || product.category === category;
+      const matchesFavorites = !favoritesOnly || favorites.includes(product.id);
       const matchesSearch =
         !query ||
         `${product.name} ${product.category} ${product.color}`
           .toLowerCase()
           .includes(query);
-      return matchesCategory && matchesSearch;
+      return matchesCategory && matchesFavorites && matchesSearch;
     });
-  }, [category, search]);
+  }, [category, favorites, favoritesOnly, search]);
 
   const cartItems = products.filter((product) => cart[product.id]);
   const cartCount = Object.values(cart).reduce((total, quantity) => total + quantity, 0);
@@ -238,6 +299,11 @@ function App() {
 
   const scrollToShop = () =>
     document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
+
+  const closeCart = () => {
+    setCartOpen(false);
+    setCheckoutDemoOpen(false);
+  };
 
   const sendChatMessage = (message) => {
     const text = message.trim();
@@ -295,7 +361,12 @@ function App() {
           >
             {searchOpen ? <Icon name="close" /> : <Icon name="search" />}
           </button>
-          <button className="icon-button wishlist-button" aria-label={`${favorites.length} saved favorites`} onClick={scrollToShop}>
+          <button
+            className={`icon-button wishlist-button ${favoritesOnly ? 'active' : ''}`}
+            aria-label={favoritesOnly ? 'Show all products' : `${favorites.length} saved favorites`}
+            aria-pressed={favoritesOnly}
+            onClick={() => { setFavoritesOnly((current) => !current); scrollToShop(); }}
+          >
             <Icon name="heart" />
           </button>
           <button className="icon-button cart-button" aria-label={`Shopping bag, ${cartCount} items`} onClick={() => setCartOpen(true)}>
@@ -356,7 +427,9 @@ function App() {
                 </button>
               ))}
             </div>
-            <span className="result-count">{visibleProducts.length} little favorites</span>
+            <span className="result-count">
+              {visibleProducts.length} {favoritesOnly ? 'saved favorites' : 'little favorites'}
+            </span>
           </div>
           {visibleProducts.length ? (
             <div className="product-grid">
@@ -388,9 +461,9 @@ function App() {
           ) : (
             <div className="empty-results">
               <span></span>
-              <h3>No little favorites found just yet.</h3>
-              <p>Try a different search or have a peek at everything.</p>
-              <button className="text-link" onClick={() => { setSearch(''); setCategory(categories[0]); }}>See all the good stuff <Icon name="arrow" size={17} /></button>
+              <h3>{favoritesOnly ? 'No saved favorites just yet.' : 'No little favorites found just yet.'}</h3>
+              <p>{favoritesOnly ? 'Save a product with the heart button, or browse everything.' : 'Try a different search or have a peek at everything.'}</p>
+              <button className="text-link" onClick={() => { setSearch(''); setCategory(categories[0]); setFavoritesOnly(false); }}>See all the good stuff <Icon name="arrow" size={17} /></button>
             </div>
           )}
           <a className="text-link mobile-shop-link" href="#shop">Shop latest <Icon name="arrow" size={17} /></a>
@@ -426,7 +499,7 @@ function App() {
             <p>New drops, happy little surprises &amp; 10% off your first order.</p>
           </div>
           {subscribed ? (
-            <div className="subscribe-success" role="status"><span>✳</span><strong>You're on the list!</strong><p>Keep an eye out for a little sunshine in your inbox.</p></div>
+            <div className="subscribe-success" role="status"><span>✳</span><strong>Demo signup complete</strong><p>This demo doesn’t send emails or store your address.</p></div>
           ) : (
             <form className="newsletter-form" onSubmit={(event) => { event.preventDefault(); if (email.trim()) setSubscribed(true); }}>
               <label className="visually-hidden" htmlFor="newsletter-email">Your email address</label>
@@ -454,11 +527,11 @@ function App() {
 
       {cartOpen && (
         <div className="drawer-layer">
-          <button className="drawer-backdrop" aria-label="Close shopping bag" onClick={() => setCartOpen(false)} />
+          <button className="drawer-backdrop" aria-label="Close shopping bag" onClick={closeCart} />
           <aside className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
             <div className="drawer-header">
               <div><span className="eyebrow">THE GOOD STUFF</span><h2 id="cart-title">Your little bag <span>({cartCount})</span></h2></div>
-              <button className="icon-button" aria-label="Close shopping bag" onClick={() => setCartOpen(false)}><Icon name="close" /></button>
+              <button className="icon-button" aria-label="Close shopping bag" onClick={closeCart}><Icon name="close" /></button>
             </div>
             <div className="shipping-progress">
               <p>{subtotal >= 2500 ? 'You unlocked free shipping! ✳' : `You're ${formatPrice(2500 - subtotal)} away from free shipping`}</p>
@@ -485,15 +558,22 @@ function App() {
                 <div className="cart-footer">
                   <div className="subtotal-row"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>
                   <p>Shipping and any applicable taxes are calculated at checkout.</p>
-                  <button className="checkout-button" onClick={() => setCartOpen(false)}>On to checkout <Icon name="arrow" size={18} /></button>
-                  <button className="continue-shopping" onClick={() => setCartOpen(false)}>Keep on looking around</button>
+                  <button className="checkout-button" onClick={() => setCheckoutDemoOpen(true)}>Continue to demo checkout <Icon name="arrow" size={18} /></button>
+                  {checkoutDemoOpen && (
+                    <div className="checkout-demo-notice" role="status">
+                      <strong>Demo checkout only</strong>
+                      <p>No order is submitted and no payment is collected. This storefront isn’t connected to a payment service.</p>
+                      <button className="continue-shopping" onClick={() => setCheckoutDemoOpen(false)}>Back to your bag</button>
+                    </div>
+                  )}
+                  <button className="continue-shopping" onClick={closeCart}>Keep on looking around</button>
                 </div>
               </>
             ) : (
               <div className="empty-cart">
                 <span>♡</span><h3>Your bag's taking a little nap.</h3>
                 <p>Let's find something lovely for your little one.</p>
-                <button className="button button-dark" onClick={() => { setCartOpen(false); scrollToShop(); }}>Find the good stuff <Icon name="arrow" size={17} /></button>
+                <button className="button button-dark" onClick={() => { closeCart(); scrollToShop(); }}>Find the good stuff <Icon name="arrow" size={17} /></button>
               </div>
             )}
           </aside>

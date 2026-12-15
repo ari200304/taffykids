@@ -1,6 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import App from './App';
 
+beforeEach(() => {
+  window.localStorage.clear();
+});
+
 test('renders the Taffy Kids storefront', () => {
   render(<App />);
 
@@ -34,6 +38,49 @@ test('adds a product to the shopping bag and updates its quantity', () => {
 
   fireEvent.click(screen.getByRole('button', { name: /add one rose garden party dress/i }));
   expect(within(screen.getByRole('dialog')).getByText('₹3,398', { selector: 'strong' })).toBeInTheDocument();
+});
+
+test('restores cart and favorites from browser storage', () => {
+  window.localStorage.setItem('taffy-kids:cart', JSON.stringify({ 1: 2 }));
+  window.localStorage.setItem('taffy-kids:favorites', JSON.stringify([1]));
+  render(<App />);
+
+  expect(screen.getByRole('button', { name: '1 saved favorites' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Shopping bag, 2 items' }));
+  expect(
+    within(screen.getByRole('dialog')).getByRole('heading', { name: 'Rose Garden Party Dress' })
+  ).toBeInTheDocument();
+  expect(window.localStorage.getItem('taffy-kids:cart')).toBe(JSON.stringify({ 1: 2 }));
+});
+
+test('shows only saved products when the favorites filter is selected', () => {
+  render(<App />);
+  const product = screen.getByRole('heading', { name: 'Rose Garden Party Dress' }).closest('article');
+  fireEvent.click(within(product).getByRole('button', { name: /add .* to favorites/i }));
+  document.getElementById('shop').scrollIntoView = jest.fn();
+  fireEvent.click(screen.getByRole('button', { name: '1 saved favorites' }));
+
+  expect(screen.getByRole('heading', { name: 'Rose Garden Party Dress' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'The Bow Edit Top' })).not.toBeInTheDocument();
+});
+
+test('explains that demo checkout does not place an order or collect payment', () => {
+  render(<App />);
+  const product = screen.getByRole('heading', { name: 'Rose Garden Party Dress' }).closest('article');
+  fireEvent.click(within(product).getByRole('button', { name: /add to bag/i }));
+  fireEvent.click(screen.getByRole('button', { name: /continue to demo checkout/i }));
+
+  expect(screen.getByRole('status')).toHaveTextContent(/no order is submitted and no payment is collected/i);
+});
+
+test('clarifies that the newsletter signup is local to the demo', () => {
+  render(<App />);
+  fireEvent.change(screen.getByRole('textbox', { name: 'Your email address' }), {
+    target: { value: 'shopper@example.com' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Sign up for the newsletter' }));
+
+  expect(screen.getByRole('status')).toHaveTextContent(/doesn’t send emails or store your address/i);
 });
 
 test('answers a quick question in the Taffy Kids chat', () => {

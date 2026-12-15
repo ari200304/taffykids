@@ -20,6 +20,10 @@ npm test -- --watchAll=false
 npm run build
 ```
 
+### Storefront demo behavior
+
+The cart and saved favorites are stored in the current browser using `localStorage`; they are not shared across browsers or devices. Newsletter signup only validates the form locally and does not send or store the email address. Checkout is a demo notice only: it does not submit orders or collect payment. The store helper uses predefined replies and cannot access live orders.
+
 ### GitHub Pages
 
 The repository includes `.github/workflows/deploy.yml`. Push this repository to the `master` or `main` branch, then enable **GitHub Pages** in repository **Settings > Pages** and select **GitHub Actions** as the source. The workflow tests and builds the project, then publishes the `build` directory.
