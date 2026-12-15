@@ -78,9 +78,10 @@ test('clarifies that the newsletter signup is local to the demo', () => {
   fireEvent.change(screen.getByRole('textbox', { name: 'Your email address' }), {
     target: { value: 'shopper@example.com' },
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Sign up for the newsletter' }));
+  fireEvent.click(screen.getByRole('button', { name: /try the demo/i }));
 
-  expect(screen.getByRole('status')).toHaveTextContent(/doesn’t send emails or store your address/i);
+  expect(screen.getByRole('status')).toHaveTextContent(/no email was saved or sent/i);
+  expect(window.localStorage.getItem('taffy-kids:newsletter')).toBeNull();
 });
 
 test('answers a quick question in the Taffy Kids chat', () => {

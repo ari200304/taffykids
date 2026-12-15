@@ -322,6 +322,14 @@ function App() {
     sendChatMessage(chatInput);
   };
 
+  const handleNewsletterSubmit = (event) => {
+    event.preventDefault();
+    if (!email.trim()) return;
+
+    setEmail('');
+    setSubscribed(true);
+  };
+
   return (
     <div className="storefront">
       <div className="announcement" role="region" aria-label="Special offer">
@@ -494,18 +502,18 @@ function App() {
         <section className="newsletter-section" id="newsletter">
           <div className="newsletter-mark" aria-hidden="true">✳</div>
           <div className="newsletter-copy">
-            <span className="eyebrow">GOOD MAIL. NO GROWN-UP BORING.</span>
-            <h2>A little sunshine<br />in your <em>inbox.</em></h2>
-            <p>New drops, happy little surprises &amp; 10% off your first order.</p>
+            <span className="eyebrow">NOTES FROM OUR LITTLE WORLD</span>
+            <h2>Good things,<br />coming to your <em>inbox.</em></h2>
+            <p>New drops, color-filled ideas, and the occasional little surprise.</p>
           </div>
           {subscribed ? (
-            <div className="subscribe-success" role="status"><span>✳</span><strong>Demo signup complete</strong><p>This demo doesn’t send emails or store your address.</p></div>
+            <div className="subscribe-success" role="status"><span>✳</span><strong>Demo signup complete</strong><p>No email was saved or sent. Connect a newsletter service to collect subscribers.</p></div>
           ) : (
-            <form className="newsletter-form" onSubmit={(event) => { event.preventDefault(); if (email.trim()) setSubscribed(true); }}>
+            <form className="newsletter-form" onSubmit={handleNewsletterSubmit}>
               <label className="visually-hidden" htmlFor="newsletter-email">Your email address</label>
-              <input id="newsletter-email" type="email" placeholder="Your email address" value={email} onChange={(event) => setEmail(event.target.value)} required />
-              <button type="submit" aria-label="Sign up for the newsletter"><Icon name="arrow" size={20} /></button>
-              <span>By signing up, you agree to receive the occasional happy note from us.</span>
+              <input id="newsletter-email" name="email" type="email" autoComplete="email" placeholder="Your email address" aria-describedby="newsletter-demo-note" value={email} onChange={(event) => setEmail(event.target.value)} required />
+              <button type="submit"><span>Try the demo</span><Icon name="arrow" size={18} /></button>
+              <span id="newsletter-demo-note">Demo only — your email isn’t stored or sent.</span>
             </form>
           )}
         </section>
