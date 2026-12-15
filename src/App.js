@@ -336,6 +336,7 @@ function App() {
         <div className="announcement-track">
           {announcementCopies.map((copy) => (
             <div className="announcement-group" aria-hidden={copy !== 0} key={copy}>
+              <span className="announcement-label">TAFFY TREATS</span>
               <span>buy 2, get 30% off</span>
               <span className="announcement-sparkle" aria-hidden="true">✳</span>
             </div>

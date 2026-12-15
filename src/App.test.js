@@ -12,6 +12,7 @@ test('renders the Taffy Kids storefront', () => {
   expect(screen.getByRole('heading', { name: /main character fits/i })).toBeInTheDocument();
   const offer = screen.getByRole('region', { name: 'Special offer' });
   expect(offer.querySelectorAll('.announcement-group:not([aria-hidden="true"])')).toHaveLength(1);
+  expect(offer).toHaveTextContent('TAFFY TREATS');
   expect(offer.querySelector('.announcement-group:not([aria-hidden="true"])')).toHaveTextContent('buy 2, get 30% off');
   expect(offer).not.toHaveTextContent('buy 3');
 });
