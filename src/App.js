@@ -86,9 +86,10 @@ const products = [
 
 const categories = ['All the good stuff', 'Dresses', 'Tops & sets', 'Occasionwear'];
 const announcementCopies = Array.from({ length: 8 }, (_, index) => index);
+const publicUrl = (path) => `${process.env.PUBLIC_URL}${path}`;
 const imageUrl = (image, width = 720) =>
   image.startsWith('/images/')
-    ? image
+    ? publicUrl(image)
     : `https://images.unsplash.com/${image}?auto=format&fit=crop&w=${width}&q=85`;
 const formatPrice = (price) => `₹${price.toLocaleString('en-IN')}`;
 
@@ -322,7 +323,7 @@ function App() {
         <section className="hero" id="home" aria-label="Taffy Kids new collection">
           <img
             className="hero-image"
-            src="/images/garden-outfit.jpg"
+            src={publicUrl('/images/garden-outfit.jpg')}
             alt="Child wearing a bright outfit in a garden"
           />
         </section>
