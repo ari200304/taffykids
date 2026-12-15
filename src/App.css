@@ -145,7 +145,12 @@
 .result-count { color: #8d8e86; font-size: 10px; }
 
 .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px 18px; padding-top: 24px; }
-.product-card { min-width: 0; }
+.product-card { --card-stagger: 0ms; min-width: 0; opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .25s ease; transition-delay: var(--card-stagger), var(--card-stagger), 0s; }
+.product-card:nth-child(4n + 2) { --card-stagger: 70ms; }
+.product-card:nth-child(4n + 3) { --card-stagger: 140ms; }
+.product-card:nth-child(4n + 4) { --card-stagger: 210ms; }
+.product-card.is-visible { opacity: 1; transform: translateY(0); }
+.product-card:hover, .product-card:focus-within { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(31,45,35,.07); }
 .product-image-wrap { position: relative; overflow: hidden; aspect-ratio: 4 / 4.9; background: #efe7d9; }
 .product-image-wrap img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
 .product-card:hover .product-image-wrap img { transform: scale(1.035); }
@@ -281,6 +286,9 @@
   .hero { min-height: 485px; }
   .section-wrap { padding-right: 5%; padding-left: 5%; }
   .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 15px; }
+  .product-card:nth-child(n) { --card-stagger: 0ms; }
+  .product-card:nth-child(3n + 2) { --card-stagger: 70ms; }
+  .product-card:nth-child(3n + 3) { --card-stagger: 140ms; }
   .story-section { min-height: 470px; }
   .story-image-wrap { min-height: 470px; }
   .story-copy { padding: 45px; }
@@ -316,6 +324,8 @@
   .category-tab { font-size: 10px; }
   .result-count { display: none; }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 11px; padding-top: 18px; }
+  .product-card:nth-child(n) { --card-stagger: 0ms; }
+  .product-card:nth-child(2n + 2) { --card-stagger: 80ms; }
   .product-image-wrap { aspect-ratio: 4 / 4.9; }
   .product-badge { top: 8px; left: 8px; padding: 6px; font-size: 7px; }
   .favorite-button { top: 6px; right: 6px; width: 30px; height: 30px; }
@@ -352,6 +362,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .product-card { opacity: 1; transform: none; }
+  .product-card:hover, .product-card:focus-within { transform: none; box-shadow: none; }
   .announcement-track { animation: none; }
   .announcement-track { width: 100%; justify-content: center; }
   .announcement-group[aria-hidden="true"] { display: none; }

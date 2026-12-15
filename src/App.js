@@ -235,6 +235,7 @@ function App() {
     },
   ]);
   const chatMessagesRef = useRef(null);
+  const productGridRef = useRef(null);
 
   useEffect(() => {
     saveStoredState(favoriteStorageKey, favorites);
@@ -264,6 +265,29 @@ function App() {
       return matchesCategory && matchesFavorites && matchesSearch;
     });
   }, [category, favorites, favoritesOnly, search]);
+
+  useEffect(() => {
+    const grid = productGridRef.current;
+    if (!grid) return;
+
+    const cards = grid.querySelectorAll('.product-card:not(.is-visible)');
+    if (typeof window.IntersectionObserver !== 'function') {
+      cards.forEach((card) => card.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new window.IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [visibleProducts]);
 
   const cartItems = products.filter((product) => cart[product.id]);
   const cartCount = Object.values(cart).reduce((total, quantity) => total + quantity, 0);
@@ -441,7 +465,7 @@ function App() {
             </span>
           </div>
           {visibleProducts.length ? (
-            <div className="product-grid">
+            <div className="product-grid" ref={productGridRef}>
               {visibleProducts.map((product) => (
                 <article className="product-card" key={product.id}>
                   <div className={`product-image-wrap tone-${product.tone}`}>

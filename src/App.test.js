@@ -27,6 +27,34 @@ test('filters products by category', () => {
   expect(screen.queryByRole('heading', { name: 'The Bow Edit Top' })).not.toBeInTheDocument();
 });
 
+test('reveals product cards individually as they enter the shop viewport', () => {
+  const originalObserver = window.IntersectionObserver;
+  let onIntersect;
+  const observe = jest.fn();
+  const unobserve = jest.fn();
+  const disconnect = jest.fn();
+  window.IntersectionObserver = jest.fn((callback) => {
+    onIntersect = callback;
+    return { observe, unobserve, disconnect };
+  });
+
+  try {
+    const { container } = render(<App />);
+    const cards = container.querySelectorAll('.product-card');
+
+    expect(observe).toHaveBeenCalledTimes(cards.length);
+    expect(cards[0]).not.toHaveClass('is-visible');
+
+    onIntersect([{ isIntersecting: true, target: cards[0] }]);
+
+    expect(cards[0]).toHaveClass('is-visible');
+    expect(cards[1]).not.toHaveClass('is-visible');
+    expect(unobserve).toHaveBeenCalledWith(cards[0]);
+  } finally {
+    window.IntersectionObserver = originalObserver;
+  }
+});
+
 test('adds a product to the shopping bag and updates its quantity', () => {
   render(<App />);
 
